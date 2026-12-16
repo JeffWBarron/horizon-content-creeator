@@ -130,6 +130,21 @@ def test_inbox_scan_routes_pillars_and_archives(settings, footage):
     assert list((settings.inbox_dir / "_done" / "neon-drift").glob("*trailer.mp4"))
 
 
+def test_unpublished_game_holds_footage(settings, footage):
+    settings.games["sky-raiders"] = settings.games["sky-raiders"].model_copy(update={"status": "unpublished"})
+    engine = Engine(settings)
+    clip = settings.inbox_dir / "sky-raiders" / "run.mp4"
+    clip.parent.mkdir(parents=True)
+    clip.write_bytes(footage.read_bytes())
+    report = engine.scan_inbox(quiet_seconds=0)
+    assert not report["processed"] and not report["failed"]
+    assert any(s.get("reason", "").startswith("game is unpublished") for s in report["skipped"])
+    assert clip.exists(), "held footage stays in the inbox for when the world is back"
+    with pytest.raises(ValueError, match="unpublished"):
+        engine.ingest(clip, "sky-raiders")
+    assert engine.ledger.posts() == []
+
+
 def test_broken_file_goes_to_failed(settings):
     engine = Engine(settings)
     bad = settings.inbox_dir / "sky-raiders" / "broken.mp4"

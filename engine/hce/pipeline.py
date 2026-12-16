@@ -55,6 +55,9 @@ class Engine:
         s = self.settings
         path = Path(path).resolve()
         game = s.game(game_id)
+        if game.status == "unpublished":
+            raise ValueError(f"{game.name} is unpublished in games.yaml: its posts would link to a world players "
+                             "can't open. Set its status to live once it is back.")
         pillar = pillar or "highlight"
         if pillar not in s.calendar.pillars:
             raise ValueError(f"unknown pillar '{pillar}'. Pillars: {', '.join(s.calendar.pillars)}")
@@ -167,6 +170,10 @@ class Engine:
         for game_dir in sorted(p for p in s.inbox_dir.iterdir() if p.is_dir() and not p.name.startswith(("_", "."))):
             if game_dir.name not in s.games:
                 report["skipped"].append({"path": str(game_dir), "reason": "folder name is not a game id"})
+                continue
+            if s.games[game_dir.name].status == "unpublished":
+                # leave the footage where it is: it gets processed once the world is live again
+                report["skipped"].append({"path": str(game_dir), "reason": "game is unpublished; footage is held"})
                 continue
             for f in sorted(game_dir.rglob("*")):
                 if not f.is_file() or f.suffix.lower() not in VIDEO_EXTENSIONS or f.name.startswith("."):
@@ -284,7 +291,7 @@ class Engine:
         out = []
         for gid in game_ids or list(self.settings.games):
             game = self.settings.game(gid)
-            if not game.world_url:
+            if not game.world_url or game.status == "unpublished":
                 continue
             try:
                 snap = snapshot_world(self.settings, game)

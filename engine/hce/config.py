@@ -46,7 +46,7 @@ class Game(BaseModel):
     world_url: Optional[str] = None
     tagline: str = ""
     genre: str = ""
-    status: Literal["live", "beta", "coming_soon"] = "live"
+    status: Literal["live", "beta", "coming_soon", "unpublished"] = "live"  # unpublished: footage is held
     priority: int = 1
     hooks: list[str] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list)

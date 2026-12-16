@@ -117,6 +117,9 @@ def doctor() -> None:
         detail += f"; no world_url yet for {_ids(missing)}"
     if untagged:
         detail += f"; no tagline for {_ids(untagged)}"
+    held = [g.id for g in s.games.values() if g.status == "unpublished"]
+    if held:
+        detail += f"; unpublished, footage held: {_ids(held)}"
     check("games", bool(s.games) and not placeholder and not missing, detail)
     for name, ok, detail in rows:
         typer.echo(f"{'ok ' if ok else '-- '} {name:15} {detail}")

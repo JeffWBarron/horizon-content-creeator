@@ -1,25 +1,26 @@
-# Horizon Studio game catalog: the published worlds from the creator bonus report.
+# Horizon Studio game catalog: the worlds from the creator dashboard export.
 # The 4 untitled "Remix ..." worlds in that report are left out.
 #
 # `id` is what you use for footage folders (data/inbox/<id>/) and in every CLI/API call.
 #
+# World URLs come from the creator dashboard export (world IDs). A world that is taken down
+# gets `status: unpublished`: the engine then holds its footage instead of posting a dead link.
+#
 # STILL TO FILL IN:
-#   world_url: open the world on horizon.meta.com (or Share > Copy link in the app) and paste
-#              https://horizon.meta.com/world/<number>/ . Until then X posts go out without a
-#              link and `hce capture-world` can't grab key art. `hce doctor` lists the missing ones.
 #   tagline:   quoted in captions. The ones below say only what the game's title says
 #              (two come from the design docs in Drive). Empty = not known yet; write one line.
 #   hooks:     optional on-screen opening lines (max 38 characters). Empty = the engine writes them.
 #   short_name: what on-screen hooks call the game when the full name is too long to fit.
 #
-# Fields left out use the defaults: status live, cta = brand.default_cta in engine.yaml.
+# Fields left out use the defaults: status live (live | beta | coming_soon | unpublished)
+# and cta = brand.default_cta in engine.yaml.
 # The studio hashtags (#MetaHorizon #HorizonWorlds) are added by engine.yaml, so they are not repeated here.
 
 games:
   # --- slots -------------------------------------------------------------------------------
   - id: hungry-little-hens
     name: Hungry Little Hens
-    world_url: null
+    world_url: https://horizon.meta.com/world/1227334893799924
     tagline: A slot machine frenzy with hungry little hens.
     genre: slots
     hooks: ["Will the jackpot land?", "One more spin..."]
@@ -29,7 +30,7 @@ games:
   - id: dueling-dragons-slots
     name: Dueling Dragons Slot Frenzy
     short_name: Dueling Dragons
-    world_url: null
+    world_url: https://horizon.meta.com/world/1310196332180446
     tagline: A dragon duel on the slot reels.
     genre: slots
     hooks: ["Will the jackpot land?", "One more spin..."]
@@ -39,7 +40,7 @@ games:
   - id: galactic-pig-slots
     name: Galactic Pig Slot Frenzy
     short_name: Galactic Pig
-    world_url: null
+    world_url: https://horizon.meta.com/world/1232548613278552
     tagline: A slot frenzy starring a galactic pig.
     genre: slots
     hooks: ["Will the jackpot land?", "One more spin..."]
@@ -48,7 +49,7 @@ games:
 
   - id: hexpot-hollow-slots
     name: Hexpot Hollow Slots
-    world_url: null
+    world_url: https://horizon.meta.com/world/1364878076712271
     tagline: Spin the slots in Hexpot Hollow.
     genre: slots
     hooks: ["Will the jackpot land?", "One more spin..."]
@@ -59,7 +60,7 @@ games:
   - id: betty-jos-bumper-crop
     name: Betty Jo's Bumper Crop Match Game
     short_name: Bumper Crop
-    world_url: null
+    world_url: https://horizon.meta.com/world/1345058625360883
     tagline: Match your way to a bumper crop.
     genre: match game
     keywords: [match, combo, crop, harvest, level]
@@ -68,7 +69,7 @@ games:
   - id: sweet-treat-match-frenzy
     name: Sweet Treat Match Frenzy
     short_name: Sweet Treat Match
-    world_url: null
+    world_url: https://horizon.meta.com/world/1237964922736921
     tagline: Match sweet treats as fast as you can.
     genre: match game
     keywords: [match, combo, treat, sweet, level]
@@ -77,7 +78,7 @@ games:
   # --- learning ----------------------------------------------------------------------------
   - id: dungeon-scholars
     name: Dungeon Scholars
-    world_url: null
+    world_url: https://horizon.meta.com/world/1306881425845270
     tagline: Fight and learn your way through the dungeon.
     genre: learning adventure
     keywords: [fight, learn, dungeon, correct, win, level]
@@ -86,7 +87,7 @@ games:
   - id: math-showdown-masters
     name: Math Showdown Masters
     short_name: Math Showdown
-    world_url: null
+    world_url: https://horizon.meta.com/world/1276311125568967
     tagline: Who's the real master of the math showdown?
     genre: math game
     keywords: [math, showdown, correct, answer, win]
@@ -94,7 +95,7 @@ games:
 
   - id: word-blast
     name: Word Blast
-    world_url: null
+    world_url: https://horizon.meta.com/world/1279185585281521
     tagline: The spelling challenge.
     genre: spelling game
     keywords: [spell, word, blast, correct, win]
@@ -103,7 +104,7 @@ games:
   # --- cards -------------------------------------------------------------------------------
   - id: goblin-poker
     name: Goblin Poker
-    world_url: null
+    world_url: https://horizon.meta.com/world/1238204659379614
     tagline: Win the dungeon.
     genre: poker
     keywords: [poker, goblin, flush, all in, pot, win]
@@ -113,7 +114,7 @@ games:
   - id: farm-empire-simulator
     name: Farm Empire Simulator
     short_name: Farm Empire
-    world_url: null
+    world_url: https://horizon.meta.com/world/1229430460257034
     tagline: Build a farm empire.
     genre: farming simulator
     keywords: [farm, empire, harvest, upgrade, money]
@@ -122,7 +123,7 @@ games:
   - id: fall-harvest-idle-patch
     name: Fall Harvest Idle Patch
     short_name: Fall Harvest
-    world_url: null
+    world_url: https://horizon.meta.com/world/1325595263973886
     tagline: Plant, harvest and reinvest in your fall patch.
     genre: idle farming
     keywords: [harvest, plant, rare, upgrade, pumpkin]
@@ -131,7 +132,7 @@ games:
   # --- action & arcade ---------------------------------------------------------------------
   - id: rimshock
     name: RIMSHOCK
-    world_url: null
+    world_url: https://horizon.meta.com/world/1226032293930184
     tagline: Frenzy duo shooter.
     genre: shooter
     keywords: [shot, clutch, win, round, duo]
@@ -139,7 +140,7 @@ games:
 
   - id: barrier-blaster
     name: Barrier Blaster
-    world_url: null
+    world_url: https://horizon.meta.com/world/1233892856477461
     tagline: A retro arcade experience.
     genre: retro arcade
     keywords: [blast, barrier, score, high score, level]
@@ -147,7 +148,8 @@ games:
 
   - id: barnyard-brawl
     name: Barnyard Brawl
-    world_url: null
+    world_url: https://horizon.meta.com/world/1254435574423189
+    status: unpublished   # footage waits in the inbox until this is live again
     tagline: ""           # what do players do? one line
     genre: ""
     keywords: [brawl, win, knockout]
@@ -155,7 +157,7 @@ games:
 
   - id: bug-zapper
     name: Bug Zapper
-    world_url: null
+    world_url: https://horizon.meta.com/world/1249703534896393
     tagline: ""
     genre: ""
     keywords: [zap, bug, score, combo]
@@ -164,7 +166,7 @@ games:
   # --- magic & fantasy ---------------------------------------------------------------------
   - id: cauldron-academy
     name: Cauldron Academy
-    world_url: null
+    world_url: https://horizon.meta.com/world/1309914618875284
     tagline: Brew potions in the academy cauldron.   # from the UI redesign spec in Drive
     genre: potion brewing
     keywords: [brew, potion, ingredient, stir, recipe, rare]
@@ -172,7 +174,7 @@ games:
 
   - id: dragon-daycare
     name: Dragon Daycare
-    world_url: null
+    world_url: https://horizon.meta.com/world/1371210469412365
     tagline: Run a daycare for dragons.
     genre: ""
     keywords: [dragon, hatch, baby, egg]
@@ -180,7 +182,7 @@ games:
 
   - id: granny-jos-magic-shop
     name: Granny Jo's Magic Shop
-    world_url: null
+    world_url: https://horizon.meta.com/world/1344447888755290
     tagline: ""
     genre: ""
     keywords: [magic, shop, spell, potion]
@@ -188,7 +190,7 @@ games:
 
   - id: curse-of-the-sphinx
     name: Curse of the Sphinx
-    world_url: null
+    world_url: https://horizon.meta.com/world/1257201134146633
     tagline: ""
     genre: ""
     keywords: [sphinx, curse, riddle, treasure]
@@ -197,7 +199,7 @@ games:
   - id: shattered-sky-wardens
     name: Shattered Sky Wardens
     short_name: Sky Wardens
-    world_url: null
+    world_url: https://horizon.meta.com/world/1434715389728539
     tagline: ""
     genre: ""
     keywords: [sky, warden, shattered, win]
@@ -206,7 +208,7 @@ games:
   # --- family & casual ---------------------------------------------------------------------
   - id: bees-quest
     name: Bee's Quest
-    world_url: null
+    world_url: https://horizon.meta.com/world/1266479919885421
     tagline: ""
     genre: ""
     keywords: [bee, quest, honey, flower]
@@ -215,7 +217,7 @@ games:
   - id: max-and-min-egg-swap
     name: "Max & Min: The Great Egg Swap"
     short_name: "Max & Min"
-    world_url: null
+    world_url: https://horizon.meta.com/world/1483844928148918
     tagline: ""
     genre: ""
     keywords: [egg, swap, max, min]
@@ -225,7 +227,7 @@ games:
   - id: haunted-halloween-candy-rush
     name: Haunted Halloween Candy Rush
     short_name: Candy Rush
-    world_url: null
+    world_url: https://horizon.meta.com/world/1306981615835251
     tagline: Rush through a haunted maze for Halloween candy.   # the Pumpkin Patch Idle GDD calls it Candy Rush: Haunted Maze
     genre: Halloween
     keywords: [candy, haunted, maze, ghost, escape]
