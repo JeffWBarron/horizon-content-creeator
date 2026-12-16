@@ -1,0 +1,217 @@
+# Horizon Content Engine stack.
+#
+#   docker compose up -d                       engine + n8n (publisher: none, or an external Postiz/Mixpost)
+#   docker compose --profile postiz up -d      + self-hosted Postiz (TikTok, Instagram, YouTube, X, Facebook, Threads...)
+#   docker compose --profile mixpost up -d     + self-hosted Mixpost Lite (Facebook Pages, X, Mastodon)
+#
+# Copy .env.example to .env first. Footage goes in ./data/inbox/<game_id>/.
+name: horizon-content-engine
+
+services:
+  engine:
+    build: .
+    env_file: .env
+    environment:
+      HCE_PUBLIC_BASE_URL: ${HCE_PUBLIC_BASE_URL:-http://localhost:8787}
+      POSTIZ_API_BASE: ${POSTIZ_API_BASE:-http://postiz:5000/api/public/v1}
+      MIXPOST_URL: ${MIXPOST_URL:-http://mixpost}
+    volumes:
+      - ./config:/app/config
+      - ./data:/data
+      - whisper-models:/root/.cache/huggingface
+    ports:
+      - "8787:8787"
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}   # workflows were checked against n8n 1.123
+    environment:
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"   # the workflows read HCE_* and CHAT_WEBHOOK_URL with $env
+      HCE_ENGINE_URL: http://engine:8787
+      HCE_API_TOKEN: ${HCE_API_TOKEN}
+      HCE_TIMEZONE: ${HCE_TIMEZONE:-America/New_York}
+      CHAT_WEBHOOK_URL: ${CHAT_WEBHOOK_URL}
+      GENERIC_TIMEZONE: ${HCE_TIMEZONE:-America/New_York}
+      TZ: ${HCE_TIMEZONE:-America/New_York}
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-false}         # true once n8n is behind HTTPS
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    ports:
+      - "5678:5678"
+    depends_on:
+      - engine
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ Postiz (profile: postiz)
+  postiz:
+    profiles: ["postiz"]
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    environment:
+      MAIN_URL: ${POSTIZ_URL:-http://localhost:4007}
+      FRONTEND_URL: ${POSTIZ_URL:-http://localhost:4007}
+      NEXT_PUBLIC_BACKEND_URL: ${POSTIZ_URL:-http://localhost:4007}/api
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      JWT_SECRET: ${POSTIZ_JWT_SECRET:?set POSTIZ_JWT_SECRET in .env}
+      DATABASE_URL: postgresql://postiz:${POSTIZ_DB_PASSWORD:-postiz}@postiz-postgres:5432/postiz
+      REDIS_URL: redis://postiz-redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      IS_GENERAL: "true"
+      DISABLE_REGISTRATION: ${POSTIZ_DISABLE_REGISTRATION:-false}  # set true after creating your account
+      STORAGE_PROVIDER: local
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+      # Social app credentials: create an app per network (docs.postiz.com/providers) and set these in .env
+      X_API_KEY: ${X_API_KEY:-}
+      X_API_SECRET: ${X_API_SECRET:-}
+      TIKTOK_CLIENT_ID: ${TIKTOK_CLIENT_ID:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET:-}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
+      INSTAGRAM_APP_ID: ${INSTAGRAM_APP_ID:-}
+      INSTAGRAM_APP_SECRET: ${INSTAGRAM_APP_SECRET:-}
+      THREADS_APP_ID: ${THREADS_APP_ID:-}
+      THREADS_APP_SECRET: ${THREADS_APP_SECRET:-}
+    volumes:
+      - postiz-config:/config
+      - postiz-uploads:/uploads
+    ports:
+      - "4007:5000"
+    depends_on:
+      postiz-postgres:
+        condition: service_healthy
+      postiz-redis:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+    restart: unless-stopped
+
+  postiz-postgres:
+    profiles: ["postiz"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postiz
+      POSTGRES_PASSWORD: ${POSTIZ_DB_PASSWORD:-postiz}
+      POSTGRES_DB: postiz
+    volumes:
+      - postiz-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postiz -d postiz"]
+      interval: 10s
+      retries: 5
+    restart: unless-stopped
+
+  postiz-redis:
+    profiles: ["postiz"]
+    image: redis:7.2
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+    volumes:
+      - postiz-redis:/data
+    restart: unless-stopped
+
+  # Postiz runs its publishing workflows on Temporal.
+  temporal:
+    profiles: ["postiz"]
+    image: temporalio/auto-setup:1.28.1
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: temporal
+      POSTGRES_SEEDS: temporal-postgresql
+      DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/development-sql.yaml
+      ENABLE_ES: "true"
+      ES_SEEDS: temporal-elasticsearch
+      ES_VERSION: v7
+      TEMPORAL_NAMESPACE: default
+    volumes:
+      - ./deploy/temporal-dynamicconfig:/etc/temporal/config/dynamicconfig
+    depends_on:
+      - temporal-postgresql
+      - temporal-elasticsearch
+    restart: unless-stopped
+
+  temporal-postgresql:
+    profiles: ["postiz"]
+    image: postgres:16
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+    volumes:
+      - temporal-postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  temporal-elasticsearch:
+    profiles: ["postiz"]
+    image: elasticsearch:7.17.27
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: -Xms256m -Xmx256m
+      xpack.security.enabled: "false"
+    volumes:
+      - temporal-es:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ Mixpost Lite (profile: mixpost)
+  mixpost:
+    profiles: ["mixpost"]
+    image: inovector/mixpost:latest
+    environment:
+      APP_NAME: Mixpost
+      APP_KEY: ${MIXPOST_APP_KEY:?set MIXPOST_APP_KEY in .env (base64:<32 random bytes>)}
+      APP_DEBUG: "false"
+      APP_DOMAIN: ${MIXPOST_DOMAIN:-localhost}
+      APP_URL: ${MIXPOST_PUBLIC_URL:-http://localhost:9000}
+      DB_HOST: mixpost-mysql
+      DB_DATABASE: mixpost
+      DB_USERNAME: mixpost
+      DB_PASSWORD: ${MIXPOST_DB_PASSWORD:-mixpost}
+      REDIS_HOST: mixpost-redis
+    volumes:
+      - mixpost-storage:/var/www/html/storage/app
+      - mixpost-logs:/var/www/html/storage/logs
+    ports:
+      - "9000:80"
+    depends_on:
+      - mixpost-mysql
+      - mixpost-redis
+    restart: unless-stopped
+
+  mixpost-mysql:
+    profiles: ["mixpost"]
+    image: mysql/mysql-server:8.0
+    environment:
+      MYSQL_DATABASE: mixpost
+      MYSQL_USER: mixpost
+      MYSQL_PASSWORD: ${MIXPOST_DB_PASSWORD:-mixpost}
+    volumes:
+      - mixpost-mysql:/var/lib/mysql
+    restart: unless-stopped
+
+  mixpost-redis:
+    profiles: ["mixpost"]
+    image: redis:7.2
+    command: redis-server --appendonly yes
+    volumes:
+      - mixpost-redis:/data
+    restart: unless-stopped
+
+volumes:
+  whisper-models:
+  n8n-data:
+  postiz-config:
+  postiz-uploads:
+  postiz-postgres:
+  postiz-redis:
+  temporal-postgres:
+  temporal-es:
+  mixpost-storage:
+  mixpost-logs:
+  mixpost-mysql:
+  mixpost-redis:

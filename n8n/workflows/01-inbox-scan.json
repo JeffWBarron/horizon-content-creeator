@@ -1,0 +1,115 @@
+{
+  "name": "HCE: scan the footage inbox",
+  "nodes": [
+    {
+      "id": "286bb909-93e9-55a8-82ca-ee5333b167af",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */15 * * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0968090d-dbc1-5d06-8ae3-0ab600a2e574",
+      "name": "Scan now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7b68cbc8-6225-56bb-a12c-e4358d64715d",
+      "name": "Scan inbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HCE_ENGINE_URL }}/inbox/scan",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-HCE-Token",
+              "value": "={{ $env.HCE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}"
+      }
+    },
+    {
+      "id": "c2a5f8ce-70ae-550d-a1be-4d39cf351036",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -260
+      ],
+      "parameters": {
+        "content": "## Footage inbox\nEvery 15 minutes the engine processes new gameplay dropped in `data/inbox/<game>/` (or `<game>/<pillar>/`, or `<game>/hero/` for finished films): highlights, captions, copy, renders, schedule slots. Runs as a background job on the engine.\n\nEnv: HCE_ENGINE_URL, HCE_API_TOKEN",
+        "height": 300,
+        "width": 380
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Scan inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan now": {
+      "main": [
+        [
+          {
+            "node": "Scan inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "id": "6afe2f24109f5b23"
+}

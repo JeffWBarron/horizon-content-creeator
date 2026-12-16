@@ -1,0 +1,154 @@
+{
+  "name": "HCE: daily world stats and Instagram sync",
+  "nodes": [
+    {
+      "id": "5209fa87-a353-51d5-ae38-12fb5988de2a",
+      "name": "Daily 6:10",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        80
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1ce36291-253e-5b13-a5dd-3b52a4d7bc86",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "506012ea-ff9a-5a58-87ba-7743d556ce26",
+      "name": "Capture world pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HCE_ENGINE_URL }}/capture/worlds",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-HCE-Token",
+              "value": "={{ $env.HCE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}"
+      }
+    },
+    {
+      "id": "1dbfed7f-5839-50c8-95ea-83199361c6dd",
+      "name": "Sync Instagram stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HCE_ENGINE_URL }}/analytics/instagram/sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-HCE-Token",
+              "value": "={{ $env.HCE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}"
+      }
+    },
+    {
+      "id": "36c17ad3-02d6-50af-86ec-c4d714e3a50a",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -260
+      ],
+      "parameters": {
+        "content": "## Daily data\nPlaywright snapshots each game's world page (stats and key art for end cards). instaloader pulls engagement for your Instagram and peer accounts; the planner learns posting hours and hashtags from it.\n\nEnv: HCE_ENGINE_URL, HCE_API_TOKEN",
+        "height": 300,
+        "width": 380
+      }
+    }
+  ],
+  "connections": {
+    "Daily 6:10": {
+      "main": [
+        [
+          {
+            "node": "Capture world pages",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync Instagram stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Capture world pages",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync Instagram stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "id": "40dfd109b43354ea"
+}

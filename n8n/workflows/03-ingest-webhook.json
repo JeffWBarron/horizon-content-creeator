@@ -1,0 +1,217 @@
+{
+  "name": "HCE: ingest footage from a link",
+  "nodes": [
+    {
+      "id": "b605d176-744b-586d-bca4-e8dad5cf1d24",
+      "name": "Footage link",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4c6a57b3-e729-51b9-91fd-49b129c2b30c",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hce-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "a8881881-e040-5a09-a6e7-881648987602",
+      "name": "Check request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Accepts {game_id, url | path, pillar?, platforms?, clips?} from a form, Zapier-style tool, Drive watcher...\nconst b = $input.first().json.body || $input.first().json;\nif (!b.game_id || !(b.url || b.path)) {\n  return [{ json: { ok: false, error: 'send game_id and url (or path)' } }];\n}\nconst req = { game_id: b.game_id, url: b.url, path: b.path, pillar: b.pillar, platforms: b.platforms, clips: b.clips };\nObject.keys(req).forEach(k => req[k] === undefined && delete req[k]);\nreturn [{ json: { ok: true, req } }];"
+      }
+    },
+    {
+      "id": "de90bb54-ba4a-5d50-964a-bee25c028369",
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "82385a9f-decc-555d-97ae-4b2fa37432a6",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f02c2bef-b0e1-5f40-86f5-97b56eeb7358",
+      "name": "Start ingest job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        -80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HCE_ENGINE_URL }}/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-HCE-Token",
+              "value": "={{ $env.HCE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.req) }}"
+      }
+    },
+    {
+      "id": "e1b6029e-2441-5400-b76c-322744b1f184",
+      "name": "Reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        -80
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    },
+    {
+      "id": "ae06999b-8a42-52fc-b584-1af9ddf3d96c",
+      "name": "Reply error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "6a7438d1-3096-5241-a189-535daf5bf520",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -260
+      ],
+      "parameters": {
+        "content": "## Footage by link\nPOST JSON to `/webhook/hce-ingest`:\n`{\"game_id\": \"sky-raiders\", \"url\": \"https://.../clip.mp4\", \"pillar\": \"highlight\"}`\n\nThe engine downloads the file, cuts and renders it as a background job and replies with `job_id`. Posts it creates show up in the approval flow.\n\nEnv: HCE_ENGINE_URL, HCE_API_TOKEN",
+        "height": 300,
+        "width": 380
+      }
+    }
+  ],
+  "connections": {
+    "Footage link": {
+      "main": [
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check request": {
+      "main": [
+        [
+          {
+            "node": "Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start ingest job": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "node": "Start ingest job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "id": "daa3a677b5a65bb4"
+}

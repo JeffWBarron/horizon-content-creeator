@@ -1,0 +1,13 @@
+# Editing rules applied to every automated render.
+# `hce kit reav` asks an agent with the reav skill to tear down your best-performing posts and
+# rewrite this file from what it measures; `hce style show` prints what is in effect.
+hook_seconds: 3.0             # on-screen hook text at the start
+cold_open_seconds: 1.2        # flash-forward length for pillars with cold_open: true
+end_card_seconds: 2.5         # CTA end card length
+caption_words_per_chunk: 3    # burned-in caption chunk size
+caption_uppercase: true
+caption_position: 0.70        # caption baseline as a fraction of frame height
+target_clip_seconds: null     # null = let the pillar's clip_seconds range decide
+loudness_lufs: -14            # integrated loudness target
+source: defaults
+notes: ""

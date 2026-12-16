@@ -1,0 +1,8 @@
+.env
+data/
+*.pyc
+__pycache__/
+*.egg-info/
+.pytest_cache/
+node_modules/
+config/style.yaml.bak-*

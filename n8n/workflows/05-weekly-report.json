@@ -1,0 +1,172 @@
+{
+  "name": "HCE: weekly content report",
+  "nodes": [
+    {
+      "id": "e3ea1a79-e606-530b-8126-7b081501f8ff",
+      "name": "Mondays 9:40",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 40 9 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "56351a17-4156-5984-8d95-a0b2a192861c",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "16725499-cfba-519e-9a39-1a643b9a73bf",
+      "name": "Weekly report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        80
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.HCE_ENGINE_URL }}/analytics/report?format=markdown",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-HCE-Token",
+              "value": "={{ $env.HCE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e5e1ed8c-6001-58eb-bf49-a58e9f4fd6e2",
+      "name": "Split for chat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// Chat webhooks cap message length (Discord: 2000 characters), so send the report in parts.\nconst md = typeof $input.first().json.data === 'string' ? $input.first().json.data : JSON.stringify($input.first().json);\nconst parts = [];\nlet cur = '';\nfor (const line of md.split('\\n')) {\n  if ((cur + line).length > 1800) { parts.push(cur); cur = ''; }\n  cur += line + '\\n';\n}\nif (cur.trim()) parts.push(cur);\nreturn parts.map(p => ({ json: { message: { content: p, text: p } } }));"
+      }
+    },
+    {
+      "id": "24e15e42-5e7e-597e-a424-4bcddf1d46e9",
+      "name": "Post to chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CHAT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "8fd18870-9f6a-57d8-9508-be6d7eb920a3",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -260
+      ],
+      "parameters": {
+        "content": "## Weekly report\nBest posting hours, hashtags that beat your average, pillar performance, top posts and world trends, posted to chat every Monday.\n\nEnv: HCE_ENGINE_URL, HCE_API_TOKEN, CHAT_WEBHOOK_URL",
+        "height": 300,
+        "width": 380
+      }
+    }
+  ],
+  "connections": {
+    "Mondays 9:40": {
+      "main": [
+        [
+          {
+            "node": "Weekly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Weekly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly report": {
+      "main": [
+        [
+          {
+            "node": "Split for chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split for chat": {
+      "main": [
+        [
+          {
+            "node": "Post to chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "id": "cf0bc0d891855769"
+}

@@ -1,0 +1,167 @@
+{
+  "name": "HCE: ask for approval in chat",
+  "nodes": [
+    {
+      "id": "87207674-66e9-5c8a-a0dc-a6655df2db90",
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */5 * * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0cf63345-8c5c-5655-82dc-95635c8c1d99",
+      "name": "Notify now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fe3db3f0-01e4-5ba2-ae7e-9bd08022e27f",
+      "name": "New posts to review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HCE_ENGINE_URL }}/posts/notify",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-HCE-Token",
+              "value": "={{ $env.HCE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "ffda0903-4210-51e5-b4f8-31cde2e0e323",
+      "name": "Build messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// One chat message per post waiting for approval. The engine returns each post once.\nconst posts = $input.all().map(i => i.json).filter(p => p && p.id);\nreturn posts.map(p => {\n  const when = p.scheduled_at ? new Date(p.scheduled_at).toLocaleString('en-US', { timeZone: $env.HCE_TIMEZONE || 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) : 'when approved';\n  const tags = (p.hashtags || []).join(' ');\n  const text = `New ${p.platform} post for ${p.game_id} (${p.pillar}) goes out ${when}\\n` +\n    `Hook: ${p.hook || '-'}\\n${(p.caption || '').slice(0, 600)}${tags ? '\\n' + tags : ''}\\n` +\n    (p.review_url ? `Review, approve or reject: ${p.review_url}` : `Approve with: hce approve ${p.id}`);\n  const embed = { title: `#${p.id} ${p.platform} \u00b7 ${p.game_id}`, description: text.slice(0, 3900), color: 0x4C1D95 };\n  if (p.review_url) embed.url = p.review_url;\n  if (p.thumb_url) embed.image = { url: p.thumb_url };\n  return { json: { message: { content: `Post #${p.id} is waiting for approval`, text, embeds: [embed] } } };\n});"
+      }
+    },
+    {
+      "id": "420187db-6776-53ee-b1e9-feb8c0bdfd65",
+      "name": "Post to chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CHAT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "4093ef6c-d073-5358-8778-58002f92b094",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -260
+      ],
+      "parameters": {
+        "content": "## Approvals\nEvery 5 minutes each new post waiting for approval goes to the chat webhook (Discord or Slack) with a review link: the reviewer watches the clip and approves or rejects it on that page. Approved posts go straight to Postiz or Mixpost.\n\nEnv: HCE_ENGINE_URL, HCE_API_TOKEN, CHAT_WEBHOOK_URL",
+        "height": 300,
+        "width": 380
+      }
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "New posts to review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify now": {
+      "main": [
+        [
+          {
+            "node": "New posts to review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New posts to review": {
+      "main": [
+        [
+          {
+            "node": "Build messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build messages": {
+      "main": [
+        [
+          {
+            "node": "Post to chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "id": "d0d2a8ca97b35da1"
+}

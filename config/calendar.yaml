@@ -1,0 +1,55 @@
+# Content calendar. Times are local to `timezone`.
+timezone: America/New_York
+min_gap_hours: 3          # never two posts on the same platform closer than this
+horizon_days: 14          # how far ahead the planner looks for free slots
+learn_from_analytics: true  # add the best hours found in Instagram metrics as extra slots
+
+# Posting slots per platform ("Mon 18:30"; "Daily 19:00" works too).
+# Defaults favour after-school / after-work hours, when Quest players are online.
+slots:
+  tiktok:    ["Mon 18:30", "Tue 19:00", "Wed 18:30", "Thu 19:30", "Fri 17:30", "Sat 11:30", "Sun 15:00"]
+  instagram: ["Mon 19:00", "Wed 19:00", "Fri 18:00", "Sat 12:00", "Sun 16:00"]
+  youtube:   ["Tue 17:00", "Thu 17:00", "Sat 10:00", "Sun 14:00"]
+  facebook:  ["Wed 12:00", "Sat 13:00"]
+  x:         ["Daily 12:30", "Daily 20:00"]
+  threads:   ["Tue 12:00", "Fri 12:00"]
+
+# Content pillars: the reasons a clip exists. Pick one per footage drop
+# (data/inbox/<game>/<pillar>/clip.mp4) or let it default to `highlight`.
+pillars:
+  highlight:
+    description: Best gameplay moments - clutch plays, big wins, chaos, funny fails.
+    weight: 3
+    platforms: [tiktok, instagram, youtube, x]
+    clip_seconds: [12, 28]
+    cold_open: true         # flash the peak moment first, then play the build-up
+  challenge:
+    description: A dare to viewers - beat this time, find the secret, copy this trick.
+    weight: 2
+    platforms: [tiktok, instagram, youtube]
+    clip_seconds: [10, 22]
+    cold_open: false
+  devlog:
+    description: Behind the scenes of building the world in Horizon - talking to camera or narrated.
+    weight: 1
+    platforms: [youtube, x, instagram]
+    clip_seconds: [25, 55]
+    cold_open: false
+  update:
+    description: New feature, patch, event or season announcement.
+    weight: 1
+    platforms: [tiktok, instagram, youtube, x, facebook]
+    clip_seconds: [12, 30]
+    cold_open: false
+  community:
+    description: Player moments, shout-outs, community events and UGC.
+    weight: 1
+    platforms: [tiktok, instagram, x]
+    clip_seconds: [10, 25]
+    cold_open: false
+  hero:
+    description: Finished films from the agent studio (trailers, promos, ads) - posted as-is.
+    weight: 1
+    platforms: [tiktok, instagram, youtube, x, facebook]
+    clip_seconds: [5, 90]
+    cold_open: false

@@ -1,0 +1,7 @@
+# Temporal dynamic config for the Postiz stack (same values Postiz ships).
+limit.maxIDLength:
+  - value: 255
+    constraints: {}
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true # Postiz's dev default; fine for a single-node self-host
+    constraints: {}

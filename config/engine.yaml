@@ -1,0 +1,108 @@
+# Horizon Content Engine settings. Secrets (API keys, passwords) go in .env, never here.
+
+# Where footage, renders and the SQLite ledger live (overridden by HCE_DATA_DIR).
+data_dir: data
+
+# Transcription (faster-whisper). Models: tiny, base, small, medium, large-v3, distil-large-v3.
+transcribe: true
+whisper_model: small
+whisper_device: auto          # auto | cpu | cuda
+whisper_compute_type: default # default | int8 | float16 ...
+language: null                # null = auto-detect
+
+clips_per_video: 3
+x264_preset: medium           # editing rules (hook length, pacing, loudness) live in style.yaml
+
+# Motion graphics. hyperframes = animated HTML title/end cards via the HyperFrames CLI,
+# ffmpeg = static end card + ASS text (no Node needed). auto = HyperFrames when installed.
+motion_graphics: auto
+hyperframes_cmd: npx --yes hyperframes
+
+# Publishing. publisher: postiz | mixpost | none
+# publish_mode: draft (lands in Postiz/Mixpost as a draft) | schedule | now
+# approval_required: posts wait in "pending_approval" until approved (n8n approval links or `hce approve`).
+publisher: postiz
+publish_mode: schedule
+approval_required: true
+postiz_api_base: http://postiz:5000/api/public/v1
+mixpost_url: http://mixpost
+mixpost_login_path: /mixpost/login
+public_base_url: http://localhost:8787   # used for thumbnail links in approval messages
+
+# Copywriting with Claude. Falls back to templates when no credentials are set.
+use_claude: true
+claude_model: claude-opus-5-5
+claude_effort: medium
+
+brand:
+  studio_name: Horizon Studio
+  handle: "@horizonstudio"
+  primary_color: "#4C1D95"
+  accent_color: "#FACC15"
+  text_color: "#FFFFFF"
+  font: DejaVu Sans
+  fonts_dir: null             # folder with your brand .ttf/.otf files
+  logo: null                  # PNG with transparency, shown top-right
+  default_cta: Play free in Meta Horizon Worlds
+  studio_hashtags: ["#MetaHorizon", "#HorizonWorlds"]
+  voice: >
+    Energetic, playful and confident. Talks like a gamer, not a brand. Short sentences,
+    at most one emoji per line, no clickbait that the clip doesn't deliver.
+
+presets:
+  vertical:  {width: 1080, height: 1920, fps: 30, reframe: blurpad}   # blurpad | crop | fit
+  square:    {width: 1080, height: 1080, fps: 30, reframe: blurpad}
+  landscape: {width: 1920, height: 1080, fps: 30, reframe: fit}
+
+# One entry per social channel. integration/account ids are optional: the engine matches
+# Postiz channels by provider automatically; run `hce channels` to list them.
+platforms:
+  tiktok:
+    enabled: true
+    preset: vertical
+    max_seconds: 60
+    caption_max_chars: 2200
+    max_hashtags: 5
+    title_max_chars: 90
+    settings:
+      # Unaudited TikTok apps may only post SELF_ONLY until TikTok approves the app.
+      privacy_level: PUBLIC_TO_EVERYONE
+      content_posting_method: DIRECT_POST
+  instagram:
+    enabled: true
+    preset: vertical
+    max_seconds: 90
+    caption_max_chars: 2200
+    max_hashtags: 8
+  youtube:
+    enabled: true
+    preset: vertical
+    max_seconds: 60
+    caption_max_chars: 4500
+    max_hashtags: 3
+    title_max_chars: 100
+  facebook:
+    enabled: false
+    preset: vertical
+    max_seconds: 90
+    caption_max_chars: 2000
+    max_hashtags: 3
+  x:
+    enabled: true
+    preset: vertical
+    max_seconds: 140
+    caption_max_chars: 270
+    max_hashtags: 2
+  threads:
+    enabled: false
+    preset: vertical
+    max_seconds: 300
+    caption_max_chars: 480
+    max_hashtags: 1
+
+instagram:
+  username: null              # or INSTAGRAM_USERNAME in .env
+  session_file: null          # created by `instaloader -l <username>`
+  peers: []                   # public accounts to benchmark against
+  max_posts: 30
+  request_delay_seconds: 2.0
