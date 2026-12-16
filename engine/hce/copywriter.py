@@ -42,7 +42,8 @@ Brand voice: {voice}
 
 What works for short gameplay clips:
 - The hook names the payoff or the tension in the clip, in the viewer's words. It is burned into the \
-video for the first seconds, so it must be short, specific to this clip, and readable at a glance.
+video for the first seconds, so it must be short, specific to this clip, and readable at a glance. If it \
+names the game, use the game's short_name.
 - Captions open with a line that makes people stay or comment (a question, a dare, a reaction), then \
 say what the game is and how to play it. Write for gamers on phones.
 - Every post must be true to the clip. Never promise content, rewards or features the clip and game \
@@ -68,7 +69,7 @@ def _request_payload(settings: Settings, game: Game, pillar: str, platforms: lis
                      "title_max_chars": cfg.title_max_chars}
     pillar_cfg = settings.calendar.pillars.get(pillar)
     return json.dumps({
-        "game": {"name": game.name, "genre": game.genre, "tagline": game.tagline, "status": game.status,
+        "game": {"name": game.name, "short_name": game.short_name or game.name, "genre": game.genre, "tagline": game.tagline, "status": game.status,
                  "where_to_play": game.world_url, "example_hooks": game.hooks, "own_hashtags": game.hashtags},
         "studio_hashtags": settings.brand.studio_hashtags,
         "pillar": {"name": pillar, "description": pillar_cfg.description if pillar_cfg else ""},
@@ -161,7 +162,9 @@ def _pick(options: list[str], seed: str, avoid: list[str]) -> str:
 def template_copy(settings: Settings, game: Game, pillar: str, platforms: list[str], clip: dict,
                   recent_hooks: list[str]) -> CopyPack:
     seed = f"{game.id}:{clip.get('source', '')}:{clip.get('start', 0)}"
-    hooks = [h for h in game.hooks] + [h.format(name=game.name) for h in GENERIC_HOOKS.get(pillar, GENERIC_HOOKS["highlight"])]
+    generic = [h.format(name=game.short_name or game.name) for h in GENERIC_HOOKS.get(pillar, GENERIC_HOOKS["highlight"])]
+    # a long game name would get its hook cut off on screen: keep the generic hooks that fit
+    hooks = list(game.hooks) + ([h for h in generic if len(h) <= HOOK_MAX] or generic)
     hook = _pick(hooks, seed, recent_hooks)
     opener = _pick(CAPTION_OPENERS.get(pillar, CAPTION_OPENERS["highlight"]), seed, [])
     cta = game.cta or settings.brand.default_cta
@@ -179,8 +182,10 @@ def template_copy(settings: Settings, game: Game, pillar: str, platforms: list[s
 
 
 def _title(hook: str, game: Game) -> str:
+    if hook.strip().lower() in {game.name.lower(), (game.short_name or game.name).lower()}:
+        return f"{game.name}: {game.tagline}" if game.tagline else game.name
     if game.name.lower() in hook.lower():
-        return f"{hook}: {game.tagline}" if game.tagline and hook.strip().lower() == game.name.lower() else hook
+        return hook
     return f"{hook} | {game.name}"
 
 

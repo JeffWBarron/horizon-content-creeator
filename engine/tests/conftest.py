@@ -53,6 +53,8 @@ def settings(tmp_path, monkeypatch):
             monkeypatch.delenv(key)
     cfg = tmp_path / "config"
     shutil.copytree(ROOT / "config", cfg)
+    # the suite runs against two fixed test games, not the studio's real catalog
+    shutil.copy(Path(__file__).parent / "fixtures" / "games.yaml", cfg / "games.yaml")
     s = load_settings(cfg, tmp_path / "data")
     s.transcribe = False
     s.use_claude = False

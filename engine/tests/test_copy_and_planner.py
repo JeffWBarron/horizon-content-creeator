@@ -27,6 +27,29 @@ def test_template_copy_respects_platform_limits(settings):
     assert not posts["x"].title
 
 
+def test_long_game_names_use_short_name_in_hooks(settings):
+    """Generic hooks for a long name would be cut mid-word on screen: they use short_name or drop out."""
+    from hce.copywriter import GENERIC_HOOKS, HOOK_MAX, template_copy
+
+    game = settings.game("sky-raiders").model_copy(
+        update={"name": "Max & Min: The Great Egg Swap Deluxe", "short_name": "Max & Min", "hooks": [],
+                "tagline": ""})
+    for pillar in GENERIC_HOOKS:
+        for i in range(8):
+            pack = template_copy(settings, game, pillar, ["youtube"], {"source": f"{i}.mp4", "start": i}, [])
+            assert len(pack.hook_text) <= HOOK_MAX and "…" not in pack.hook_text, (pillar, pack.hook_text)
+            assert game.name in pack.posts[0].title
+    hero = {template_copy(settings, game, "hero", ["youtube"], {"source": f"{i}.mp4", "start": i}, [])
+            .hook_text for i in range(12)}
+    assert "Max & Min" in hero
+    # without a short name, hooks that cannot fit are skipped rather than cut
+    no_short = game.model_copy(update={"short_name": None})
+    for i in range(8):
+        hook = template_copy(settings, no_short, "highlight", ["tiktok"], {"source": f"{i}.mp4", "start": i}, []).hook_text
+        assert len(hook) <= HOOK_MAX and "…" not in hook
+
+
+
 def test_template_copy_avoids_recent_hooks(settings):
     game = settings.game("sky-raiders")
     first = write_copy(settings, game, "highlight", ["tiktok"], CLIP).hook_text

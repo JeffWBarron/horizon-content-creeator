@@ -1,35 +1,232 @@
-# Horizon Studio game catalog.
-# EXAMPLES: replace these two entries with your real worlds. The `id` is what you use when
-# dropping footage into data/inbox/<id>/ and in every CLI/API call.
+# Horizon Studio game catalog: the published worlds from the creator bonus report.
+# The 4 untitled "Remix ..." worlds in that report are left out.
+#
+# `id` is what you use for footage folders (data/inbox/<id>/) and in every CLI/API call.
+#
+# STILL TO FILL IN:
+#   world_url: open the world on horizon.meta.com (or Share > Copy link in the app) and paste
+#              https://horizon.meta.com/world/<number>/ . Until then X posts go out without a
+#              link and `hce capture-world` can't grab key art. `hce doctor` lists the missing ones.
+#   tagline:   quoted in captions. The ones below say only what the game's title says
+#              (two come from the design docs in Drive). Empty = not known yet; write one line.
+#   hooks:     optional on-screen opening lines (max 38 characters). Empty = the engine writes them.
+#   short_name: what on-screen hooks call the game when the full name is too long to fit.
+#
+# Fields left out use the defaults: status live, cta = brand.default_cta in engine.yaml.
+# The studio hashtags (#MetaHorizon #HorizonWorlds) are added by engine.yaml, so they are not repeated here.
 
 games:
-  - id: sky-raiders
-    name: Sky Raiders
-    world_url: https://horizon.meta.com/world/0000000000000001/
-    tagline: Grapple, glide and loot floating islands with your crew.
-    genre: co-op action
-    status: live
-    priority: 3
-    hooks:
-      - You only get ONE grapple
-      - This island wasn't supposed to fall
-      - POV your squad finds the legendary chest
-    keywords: [legendary, boss, chest, grapple, clutch, crew, win]
-    hashtags: ["#SkyRaiders", "#VRGaming", "#Quest3"]
-    key_art: null             # path to a 9:16 or 16:9 image; else `hce capture-world` grabs og:image
-    cta: Play Sky Raiders free on Meta Horizon
+  # --- slots -------------------------------------------------------------------------------
+  - id: hungry-little-hens
+    name: Hungry Little Hens
+    world_url: null
+    tagline: A slot machine frenzy with hungry little hens.
+    genre: slots
+    hooks: ["Will the jackpot land?", "One more spin..."]
+    keywords: [jackpot, spin, win, bonus, hens, egg]
+    hashtags: ["#HungryLittleHens", "#SlotFrenzy"]
 
-  - id: neon-drift
-    name: Neon Drift
-    world_url: https://horizon.meta.com/world/0000000000000002/
-    tagline: Arcade hover-racing through a city that rebuilds every lap.
-    genre: racing
-    status: beta
-    priority: 2
-    hooks:
-      - The track changes EVERY lap
-      - Last place to first in 9 seconds
-    keywords: [drift, boost, lap, first, overtake, finish]
-    hashtags: ["#NeonDrift", "#VRRacing", "#MetaQuest"]
-    key_art: null
-    cta: Race in the Neon Drift beta
+  - id: dueling-dragons-slots
+    name: Dueling Dragons Slot Frenzy
+    short_name: Dueling Dragons
+    world_url: null
+    tagline: A dragon duel on the slot reels.
+    genre: slots
+    hooks: ["Will the jackpot land?", "One more spin..."]
+    keywords: [jackpot, spin, win, bonus, dragon]
+    hashtags: ["#DuelingDragons", "#SlotFrenzy"]
+
+  - id: galactic-pig-slots
+    name: Galactic Pig Slot Frenzy
+    short_name: Galactic Pig
+    world_url: null
+    tagline: A slot frenzy starring a galactic pig.
+    genre: slots
+    hooks: ["Will the jackpot land?", "One more spin..."]
+    keywords: [jackpot, spin, win, bonus, pig]
+    hashtags: ["#GalacticPig", "#SlotFrenzy"]
+
+  - id: hexpot-hollow-slots
+    name: Hexpot Hollow Slots
+    world_url: null
+    tagline: Spin the slots in Hexpot Hollow.
+    genre: slots
+    hooks: ["Will the jackpot land?", "One more spin..."]
+    keywords: [jackpot, spin, win, bonus, hex]
+    hashtags: ["#HexpotHollow", "#SlotFrenzy"]
+
+  # --- match & puzzle ----------------------------------------------------------------------
+  - id: betty-jos-bumper-crop
+    name: Betty Jo's Bumper Crop Match Game
+    short_name: Bumper Crop
+    world_url: null
+    tagline: Match your way to a bumper crop.
+    genre: match game
+    keywords: [match, combo, crop, harvest, level]
+    hashtags: ["#BumperCrop", "#MatchGame"]
+
+  - id: sweet-treat-match-frenzy
+    name: Sweet Treat Match Frenzy
+    short_name: Sweet Treat Match
+    world_url: null
+    tagline: Match sweet treats as fast as you can.
+    genre: match game
+    keywords: [match, combo, treat, sweet, level]
+    hashtags: ["#SweetTreatMatch", "#MatchGame"]
+
+  # --- learning ----------------------------------------------------------------------------
+  - id: dungeon-scholars
+    name: Dungeon Scholars
+    world_url: null
+    tagline: Fight and learn your way through the dungeon.
+    genre: learning adventure
+    keywords: [fight, learn, dungeon, correct, win, level]
+    hashtags: ["#DungeonScholars", "#LearnThroughPlay"]
+
+  - id: math-showdown-masters
+    name: Math Showdown Masters
+    short_name: Math Showdown
+    world_url: null
+    tagline: Who's the real master of the math showdown?
+    genre: math game
+    keywords: [math, showdown, correct, answer, win]
+    hashtags: ["#MathShowdown", "#LearnThroughPlay"]
+
+  - id: word-blast
+    name: Word Blast
+    world_url: null
+    tagline: The spelling challenge.
+    genre: spelling game
+    keywords: [spell, word, blast, correct, win]
+    hashtags: ["#WordBlast", "#SpellingChallenge"]
+
+  # --- cards -------------------------------------------------------------------------------
+  - id: goblin-poker
+    name: Goblin Poker
+    world_url: null
+    tagline: Win the dungeon.
+    genre: poker
+    keywords: [poker, goblin, flush, all in, pot, win]
+    hashtags: ["#GoblinPoker", "#VRPoker"]
+
+  # --- farming & idle ----------------------------------------------------------------------
+  - id: farm-empire-simulator
+    name: Farm Empire Simulator
+    short_name: Farm Empire
+    world_url: null
+    tagline: Build a farm empire.
+    genre: farming simulator
+    keywords: [farm, empire, harvest, upgrade, money]
+    hashtags: ["#FarmEmpire", "#FarmingSim"]
+
+  - id: fall-harvest-idle-patch
+    name: Fall Harvest Idle Patch
+    short_name: Fall Harvest
+    world_url: null
+    tagline: Plant, harvest and reinvest in your fall patch.
+    genre: idle farming
+    keywords: [harvest, plant, rare, upgrade, pumpkin]
+    hashtags: ["#FallHarvest", "#IdleGame"]
+
+  # --- action & arcade ---------------------------------------------------------------------
+  - id: rimshock
+    name: RIMSHOCK
+    world_url: null
+    tagline: Frenzy duo shooter.
+    genre: shooter
+    keywords: [shot, clutch, win, round, duo]
+    hashtags: ["#RIMSHOCK", "#VRShooter"]
+
+  - id: barrier-blaster
+    name: Barrier Blaster
+    world_url: null
+    tagline: A retro arcade experience.
+    genre: retro arcade
+    keywords: [blast, barrier, score, high score, level]
+    hashtags: ["#BarrierBlaster", "#RetroArcade"]
+
+  - id: barnyard-brawl
+    name: Barnyard Brawl
+    world_url: null
+    tagline: ""           # what do players do? one line
+    genre: ""
+    keywords: [brawl, win, knockout]
+    hashtags: ["#BarnyardBrawl"]
+
+  - id: bug-zapper
+    name: Bug Zapper
+    world_url: null
+    tagline: ""
+    genre: ""
+    keywords: [zap, bug, score, combo]
+    hashtags: ["#BugZapper"]
+
+  # --- magic & fantasy ---------------------------------------------------------------------
+  - id: cauldron-academy
+    name: Cauldron Academy
+    world_url: null
+    tagline: Brew potions in the academy cauldron.   # from the UI redesign spec in Drive
+    genre: potion brewing
+    keywords: [brew, potion, ingredient, stir, recipe, rare]
+    hashtags: ["#CauldronAcademy"]
+
+  - id: dragon-daycare
+    name: Dragon Daycare
+    world_url: null
+    tagline: Run a daycare for dragons.
+    genre: ""
+    keywords: [dragon, hatch, baby, egg]
+    hashtags: ["#DragonDaycare"]
+
+  - id: granny-jos-magic-shop
+    name: Granny Jo's Magic Shop
+    world_url: null
+    tagline: ""
+    genre: ""
+    keywords: [magic, shop, spell, potion]
+    hashtags: ["#GrannyJosMagicShop"]
+
+  - id: curse-of-the-sphinx
+    name: Curse of the Sphinx
+    world_url: null
+    tagline: ""
+    genre: ""
+    keywords: [sphinx, curse, riddle, treasure]
+    hashtags: ["#CurseOfTheSphinx"]
+
+  - id: shattered-sky-wardens
+    name: Shattered Sky Wardens
+    short_name: Sky Wardens
+    world_url: null
+    tagline: ""
+    genre: ""
+    keywords: [sky, warden, shattered, win]
+    hashtags: ["#ShatteredSkyWardens"]
+
+  # --- family & casual ---------------------------------------------------------------------
+  - id: bees-quest
+    name: Bee's Quest
+    world_url: null
+    tagline: ""
+    genre: ""
+    keywords: [bee, quest, honey, flower]
+    hashtags: ["#BeesQuest"]
+
+  - id: max-and-min-egg-swap
+    name: "Max & Min: The Great Egg Swap"
+    short_name: "Max & Min"
+    world_url: null
+    tagline: ""
+    genre: ""
+    keywords: [egg, swap, max, min]
+    hashtags: ["#GreatEggSwap"]
+
+  # --- seasonal ----------------------------------------------------------------------------
+  - id: haunted-halloween-candy-rush
+    name: Haunted Halloween Candy Rush
+    short_name: Candy Rush
+    world_url: null
+    tagline: Rush through a haunted maze for Halloween candy.   # the Pumpkin Patch Idle GDD calls it Candy Rush: Haunted Maze
+    genre: Halloween
+    keywords: [candy, haunted, maze, ghost, escape]
+    hashtags: ["#CandyRush", "#Halloween"]

@@ -103,9 +103,21 @@ def doctor() -> None:
     else:
         check("publisher", True, "none: renders wait in the ledger for manual upload")
     placeholder = [g.id for g in s.games.values()
-                   if not g.world_url or "example" in g.world_url or "000000000" in g.world_url]
-    check("games", bool(s.games) and not placeholder,
-          f"{len(s.games)} game(s)" + (f"; replace the example world_url for {', '.join(placeholder)}" if placeholder else ""))
+                   if g.world_url and ("example" in g.world_url or "000000000" in g.world_url)]
+    missing = [g.id for g in s.games.values() if not g.world_url]
+    untagged = [g.id for g in s.games.values() if not g.tagline]
+
+    def _ids(ids: list[str]) -> str:
+        return ", ".join(ids[:6]) + (f" and {len(ids) - 6} more" if len(ids) > 6 else "")
+
+    detail = f"{len(s.games)} game(s)"
+    if placeholder:
+        detail += f"; replace the example world_url for {_ids(placeholder)}"
+    if missing:
+        detail += f"; no world_url yet for {_ids(missing)}"
+    if untagged:
+        detail += f"; no tagline for {_ids(untagged)}"
+    check("games", bool(s.games) and not placeholder and not missing, detail)
     for name, ok, detail in rows:
         typer.echo(f"{'ok ' if ok else '-- '} {name:15} {detail}")
     typer.echo(f"\ndata: {s.data_dir}   inbox: {s.inbox_dir}   publish: {s.publisher}/{s.publish_mode}"

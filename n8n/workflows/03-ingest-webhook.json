@@ -144,7 +144,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Footage by link\nPOST JSON to `/webhook/hce-ingest`:\n`{\"game_id\": \"sky-raiders\", \"url\": \"https://.../clip.mp4\", \"pillar\": \"highlight\"}`\n\nThe engine downloads the file, cuts and renders it as a background job and replies with `job_id`. Posts it creates show up in the approval flow.\n\nEnv: HCE_ENGINE_URL, HCE_API_TOKEN",
+        "content": "## Footage by link\nPOST JSON to `/webhook/hce-ingest`:\n`{\"game_id\": \"cauldron-academy\", \"url\": \"https://.../clip.mp4\", \"pillar\": \"highlight\"}`\n\nThe engine downloads the file, cuts and renders it as a background job and replies with `job_id`. Posts it creates show up in the approval flow.\n\nEnv: HCE_ENGINE_URL, HCE_API_TOKEN",
         "height": 300,
         "width": 380
       }

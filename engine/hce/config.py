@@ -42,6 +42,7 @@ class Brand(BaseModel):
 class Game(BaseModel):
     id: str
     name: str
+    short_name: Optional[str] = None   # for on-screen hooks when the full name is long
     world_url: Optional[str] = None
     tagline: str = ""
     genre: str = ""

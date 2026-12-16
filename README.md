@@ -62,11 +62,12 @@ hce doctor
 ```
 
 `doctor` checks every tool, creates `data/inbox/<game>/` folders and says what is missing. Then edit
-`config/games.yaml` (the two games there are examples: put in your real world URLs, hooks, hashtags and CTA)
+`config/games.yaml` (your 24 published worlds are there: add each world URL, and a tagline where one is
+missing; `doctor` lists what is left)
 and try it on synthetic footage:
 
 ```bash
-scripts/make_demo_footage.sh data/inbox/sky-raiders/demo.mp4
+scripts/make_demo_footage.sh data/inbox/cauldron-academy/demo.mp4
 ```
 
 ```bash
@@ -142,23 +143,23 @@ slots automatically.
 ## Agent studio
 
 ```bash
-hce kit video-use -g sky-raiders -s session1.mp4 -s session2.mp4 --seconds 30
+hce kit video-use -g cauldron-academy -s session1.mp4 -s session2.mp4 --seconds 30
 ```
 
 ```bash
-hce kit openmontage -g neon-drift --pipeline trailer -r https://youtube.com/shorts/REFERENCE
+hce kit openmontage -g hungry-little-hens --pipeline trailer -r https://youtube.com/shorts/REFERENCE
 ```
 
 ```bash
-hce kit shotcraft -g sky-raiders --url https://your-studio-site.example
+hce kit shotcraft -g cauldron-academy --url https://your-studio-site.example
 ```
 
 ```bash
-hce kit hyperframes -g sky-raiders --goal "Season 2 update announcement"
+hce kit hyperframes -g cauldron-academy --goal "Season 2 update announcement"
 ```
 
 ```bash
-hce kit reav -g sky-raiders
+hce kit reav -g cauldron-academy
 ```
 
 Each command prints a folder and a prompt. Open the folder in Claude Code with that skill installed
@@ -181,7 +182,7 @@ Each command prints a folder and a prompt. Open the folder in Claude Code with t
 | File | What it holds |
 |---|---|
 | `config/engine.yaml` | Brand (colours, font, logo, voice, default CTA), render presets, platforms (limits, preset, Postiz/Mixpost ids, per-network settings), transcription, publisher |
-| `config/games.yaml` | One entry per world: id, name, world URL, tagline, hooks, keywords to listen for, hashtags, CTA, key art |
+| `config/games.yaml` | One entry per world: id, name, short name for hooks, world URL, tagline, hooks, keywords to listen for, hashtags, CTA, key art |
 | `config/calendar.yaml` | Timezone, posting slots per platform, minimum gap, content pillars and their platforms and clip lengths |
 | `config/style.yaml` | Editing rules: hook length, cold open, end card, caption chunking and position, clip length, loudness |
 | `.env` | Secrets and per-deployment overrides (`HCE_*`, `POSTIZ_*`, `MIXPOST_*`, `ANTHROPIC_API_KEY`) |
